@@ -355,7 +355,7 @@ def _require_configured(db: Session):
 @auth_router.get("/config")
 def auth_config(db: Session = Depends(get_session)):
     """What the login page needs to know before anyone has signed in."""
-    return {"configured": is_configured(db), "guest_enabled": guest_enabled(), "signup_enabled": True}
+    return {"configured": is_configured(db), "guest_enabled": guest_enabled()}
 
 
 @auth_router.post("/signup")

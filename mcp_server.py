@@ -21,7 +21,7 @@ ENV_PATH = Path(__file__).resolve().parent / ".env"
 
 
 def _load_env_file(path: Path) -> None:
-    if not path.is_file():
+    if os.environ.get("DRIFT_WATCHDOG_NO_DOTENV") == "1" or not path.is_file():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
