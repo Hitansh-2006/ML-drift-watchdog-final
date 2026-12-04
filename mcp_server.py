@@ -107,15 +107,15 @@ def _request(method: str, path: str, json_data: Optional[Dict[str, Any]] = None)
     except Exception as e:
         return {"error": f"Request failed: {str(e)}"}
 
-    if resp.status_code == 401:
+    if resp.status_code == 401 and requires_auth:
         # Token might have expired; retry once after clearing
         global _session_token
         _session_token = None
-        headers = _get_headers()
+        headers = _get_headers(requires_auth=requires_auth)
         try:
-            resp = requests.request(method, url, headers=headers, json=json_data, timeout=30)
-        except Exception:
-            pass
+            resp = requests.request(method, url, headers=headers, json=json_data, timeout=(2, 10))
+        except Exception as e:
+            return {"error": f"Request failed after re-authentication: {str(e)}"}
 
     try:
         return resp.json()
@@ -228,14 +228,18 @@ def decide_promotion(promotion_request_id: int, decision: str) -> Dict[str, Any]
 
 
 @mcp.tool()
-def predict(features: Dict[str, Any]) -> Dict[str, Any]:
+def predict(features: Dict[str, Any], timestep: Optional[int] = None) -> Dict[str, Any]:
     """
     Run an inference request on the serving model for a single property.
     Parameters:
       - features: Dictionary of feature key-values (e.g. OverallQual, GrLivArea, YearBuilt).
+      - timestep: Optional integer logical timestep metadata.
     Returns predicted price, inference latency in ms, request_id, and model_version.
     """
-    res = _request("POST", "/predict", features)
+    payload: Dict[str, Any] = {"features": features}
+    if timestep is not None:
+        payload["timestep"] = timestep
+    res = _request("POST", "/predict", payload)
     return res if isinstance(res, dict) else {"data": res}
 
 

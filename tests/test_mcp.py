@@ -60,6 +60,20 @@ def test_mcp_control_automation_input_validation():
     assert "action must be" in res["error"]
 
 
+def test_mcp_predict_wraps_features_in_predict_request():
+    from unittest.mock import MagicMock, patch
+
+    fake_resp = MagicMock()
+    fake_resp.status_code = 200
+    fake_resp.json.return_value = {"prediction": 250000.0, "model_version": "v1", "log_id": 1}
+
+    with patch.object(mcp_server.requests, "request", return_value=fake_resp) as mock_req:
+        res = mcp_server.predict({"OverallQual": 7, "GrLivArea": 1800})
+        assert res["prediction"] == 250000.0
+        _, kwargs = mock_req.call_args
+        assert kwargs["json"] == {"features": {"OverallQual": 7, "GrLivArea": 1800}}
+
+
 if __name__ == "__main__":
     test_mcp_server_registers_all_expected_tools()
     print("PASS: test_mcp_server_registers_all_expected_tools")
@@ -71,4 +85,6 @@ if __name__ == "__main__":
     print("PASS: test_mcp_decide_promotion_input_validation")
     test_mcp_control_automation_input_validation()
     print("PASS: test_mcp_control_automation_input_validation")
+    test_mcp_predict_wraps_features_in_predict_request()
+    print("PASS: test_mcp_predict_wraps_features_in_predict_request")
     print("ALL MCP TESTS PASSED SUCCESSFULLY!")

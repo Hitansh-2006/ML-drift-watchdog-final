@@ -85,7 +85,7 @@ export default function Console({ user, onSignOut, theme, setTheme }) {
 
   useEffect(() => {
     const tag = { drift: "Drift detected", offline: "Offline", waiting: "Waiting for data", locked: "Admin key needed" }[health.kind];
-    document.title = `${tag ? `${tag} · ` : ""}Drift-Watchdog`;
+    document.title = `${tag ? `${tag} · ` : ""}ML Drift Watchdog`;
   }, [health.kind]);
 
   const toast = useCallback((message, type = "info") => {
